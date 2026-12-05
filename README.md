@@ -1281,6 +1281,66 @@ $ git push
 
 The behavior of the other modes of `git push` is described in the [doc of `push.default`](https://git-scm.com/docs/git-config#Documentation/git-config.txt-pushdefault).
 
+**State transitions (`HEAD`, branch refs, commit ancestry, index, working tree)**
+
+Using a temporary repo on `main` (author `Course Student <student@example.invalid>`) with commits `A` (`notes.txt` = `alpha`), `B` (appends `beta`, with branch `topic` at `B`), `C` (`todo.txt` = `one`), and a local bare remote `origin` (`file://`) that only has `main` pushed before switching to `topic`:
+
+```text
+State layer                  Before                         After `git push origin HEAD`         After `git push -u origin HEAD` -> `git push`
+---------------------------  -----------------------------  -----------------------------------  ---------------------------------------------
+HEAD                         -> refs/heads/topic (at B)     unchanged (-> refs/heads/topic at B) unchanged (-> refs/heads/topic at B)
+Local branch refs            main -> C [origin/main]        main -> C [origin/main]              main -> C [origin/main]
+                             topic -> B (no upstream)       topic -> B (still no upstream)       topic -> B [origin/topic] (upstream set)
+Remote & tracking refs       origin/main -> C               origin/main -> C                     origin/main -> C
+                             (no origin/topic)              origin/topic -> B (created)          origin/topic -> B
+Commit ancestry              A <- B (topic), A <- B <- C    unchanged (same commit IDs)          unchanged (same commit IDs)
+Index (staged files)         matches B (notes.txt only)     unchanged (nothing staged)           unchanged (nothing staged)
+Working-tree files           clean at B (notes.txt only)    unchanged (clean at B)               unchanged (clean at B)
+```
+
+Notice that `git push` updates **only remote/remote-tracking refs** (and with `-u`, the local upstream config for `git status` and future `git push` calls). It never rewrites commit ancestry, touches staged files in the index, or modifies working-tree files.
+
+**Reproducible check (`rev-parse`, `status`, and `ls-remote`)**
+
+```sh
+$ tmpdir=$(mktemp -d)
+$ git init --bare "$tmpdir/remote.git"
+$ git init -b main "$tmpdir/repo"
+$ cd "$tmpdir/repo"
+(main)$ git config user.name "Course Student"
+(main)$ git config user.email "student@example.invalid"
+
+(main)$ printf 'alpha\n' > notes.txt && git add notes.txt && git commit -m "A: create notes.txt"
+(main)$ printf 'beta\n' >> notes.txt && git add notes.txt && git commit -m "B: append beta to notes.txt"
+(main)$ git branch topic
+(main)$ printf 'one\n' > todo.txt && git add todo.txt && git commit -m "C: add todo.txt"
+
+(main)$ git remote add origin "file://$tmpdir/remote.git"
+(main)$ git push -u origin main
+(main)$ git checkout topic
+```
+
+Capture `B` dynamically, publish `HEAD`, set upstream with `-u`, and verify every layer:
+
+```sh
+(topic)$ B_SHA=$(git rev-parse HEAD)
+(topic)$ git push origin HEAD
+(topic)$ git ls-remote origin refs/heads/topic   # prints <B_SHA> refs/heads/topic
+(topic)$ git rev-parse --abbrev-ref topic@{u}     # fails: no upstream configured yet
+
+(topic)$ git push -u origin HEAD
+(topic)$ git rev-parse --abbrev-ref topic@{u}     # prints origin/topic
+(topic)$ git push                                 # prints Everything up-to-date
+
+(topic)$ git rev-parse HEAD origin/topic          # both equal <B_SHA> (ancestry unchanged)
+(topic)$ git status
+On branch topic
+Your branch is up to date with 'origin/topic'.
+
+nothing to commit, working tree clean
+(topic)$ git diff --cached --quiet                # exit code 0 (index unchanged)
+```
+
 ### I want to set a remote branch as the upstream for a local branch
 
 You can set a remote branch as the upstream for the current local branch using:

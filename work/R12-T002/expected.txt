@@ -1,0 +1,5 @@
+Expected:
+- Before: HEAD -> refs/heads/topic (B), no origin/topic, no upstream tracking
+- After git push origin HEAD: origin/topic created at B; upstream still unset; HEAD, ancestry, index, working tree unchanged
+- After git push -u origin HEAD: topic tracks origin/topic; HEAD, ancestry, index, working tree unchanged
+- After git push: succeeds using upstream origin/topic; all refs, ancestry, index, and working tree unchanged
