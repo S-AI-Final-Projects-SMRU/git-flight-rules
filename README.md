@@ -451,6 +451,62 @@ $ git push --force-with-lease [remote] [branch]
 
 Or do an [interactive rebase](#interactive-rebase) and remove the line(s) corresponding to commit(s) you want to see removed.
 
+**Reproducible example**
+
+To try this safely from a clean state, create a temporary repository on branch `main` paired with a local bare remote (`file://`), build three commits (`A`, `B`, `C`) with a `topic` branch pointing at `B`, and remove `B` from `main` while keeping `C`:
+
+```sh
+$ tmpdir=$(mktemp -d)
+$ git init --bare "$tmpdir/remote.git"
+$ git init -b main "$tmpdir/repo"
+$ cd "$tmpdir/repo"
+(main)$ git config user.name "Course Student"
+(main)$ git config user.email "student@example.invalid"
+
+(main)$ printf 'alpha\n' > notes.txt
+(main)$ git add notes.txt
+(main)$ git commit -m "A: create notes.txt"
+
+(main)$ printf 'beta\n' >> notes.txt
+(main)$ git add notes.txt
+(main)$ git commit -m "B: append beta to notes.txt"
+(main)$ git branch topic
+
+(main)$ printf 'one\n' > todo.txt
+(main)$ git add todo.txt
+(main)$ git commit -m "C: add todo.txt"
+
+(main)$ git remote add origin "file://$tmpdir/remote.git"
+(main)$ git push -u origin main
+(main)$ git push origin topic
+```
+
+Capture the commit ID of `B` dynamically (since commit hashes depend on timestamps) and rebase `main` onto `B^` skipping `B`, then update `origin/main` with `--force-with-lease`:
+
+```sh
+(main)$ SHA1_OF_BAD_COMMIT=$(git rev-parse topic)
+(main)$ git rebase --onto "$SHA1_OF_BAD_COMMIT^" "$SHA1_OF_BAD_COMMIT"
+(main)$ git push --force-with-lease origin main
+```
+
+Verify the resulting working tree, refs, and history (`git status` and `git log`):
+
+```sh
+(main)$ git status
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+
+(main)$ git log --oneline --graph --decorate --all
+* 3f31647 (HEAD -> main, origin/main) C: add todo.txt
+| * c4fd972 (origin/topic, topic) B: append beta to notes.txt
+|/  
+* fac2f3a A: create notes.txt
+```
+
+*(Sample commit hashes above will differ on your machine.)* On `main`, `notes.txt` now contains only `alpha` (`B` was removed from `main`'s history and `C` was replayed onto `A` as a new commit), `todo.txt` still contains `one`, and `topic` (plus `origin/topic`) still points to the original commit `B`.
+
 <a name="force-push"></a>
 ### I tried to push my amended commit to a remote, but I got an error message
 
