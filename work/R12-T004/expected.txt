@@ -1,0 +1,6 @@
+Expected:
+- git rebase -i HEAD~4 fails on 2-commit topic (fatal: invalid upstream 'HEAD~4')
+- refs/heads/topic is rewritten (new_topic != commit_b, new_a != commit_a, extra.txt present)
+- refs/heads/main remains fixed at commit C -> B -> A without extra.txt
+- refs/remotes/origin/topic remains at commit B and refs/remotes/origin/main remains at commit C
+- git status reports topic and origin/topic diverged (2 and 2 commits) with clean working tree and index

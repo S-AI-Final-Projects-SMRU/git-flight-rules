@@ -1,0 +1,9 @@
+Input history:
+Author: Course Student <student@example.invalid>
+A: create notes.txt with "alpha\n"
+B: append "beta\n" to notes.txt (branch topic created at B)
+C: add todo.txt with "one\n" on main
+Remote: local bare repo (file://) with origin/main and origin/topic pushed before switching to topic
+Operations:
+- Check git rebase -i HEAD~4 failure on 2-commit topic
+- git rebase -i --root (edit A) -> git commit --amend (add extra.txt) -> git rebase --continue
