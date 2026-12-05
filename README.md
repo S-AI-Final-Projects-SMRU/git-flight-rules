@@ -2121,6 +2121,50 @@ function Squash-Commits {
 }
 ```
 
+**Recovery from an accidental `git rebase -i HEAD~$1`**
+
+Running `sq 2` invokes `git rebase -i HEAD~2` (or `git rebase -i HEAD~$1` for `$1 = 2`). If you accidentally drop or mis-squash commits during that interactive rebase, Git saves your pre-rebase `HEAD` in `ORIG_HEAD` (as documented in [I want to undo rebase/merge](#undo-rebase)). Always run destructive tests inside a temporary repository:
+
+```sh
+$ tmpdir=$(mktemp -d)
+$ git init -b main "$tmpdir/repo"
+$ cd "$tmpdir/repo"
+(main)$ git config user.name "Course Student"
+(main)$ git config user.email "student@example.invalid"
+
+(main)$ printf 'alpha\n' > notes.txt && git add notes.txt && git commit -m "A: create notes.txt"
+(main)$ printf 'beta\n' >> notes.txt && git add notes.txt && git commit -m "B: append beta to notes.txt"
+(main)$ git branch topic
+(main)$ printf 'one\n' > todo.txt && git add todo.txt && git commit -m "C: add todo.txt"
+
+(main)$ BEFORE_SHA=$(git rev-parse HEAD)
+(main)$ BEFORE_TREE=$(git rev-parse HEAD^{tree})
+```
+
+Simulate an accidental `git rebase -i HEAD~2` mistake (dropping commit `B` from `main`), verify the damaged state, then recover using `ORIG_HEAD`:
+
+```sh
+(main)$ GIT_SEQUENCE_EDITOR="sed -i.bak '/B: append beta/s/^pick /drop /'" git rebase -i HEAD~2
+(main)$ git log --oneline                  # B is gone; notes.txt only contains "alpha"
+
+# Recovery point: ORIG_HEAD holds the pre-rebase tip (BEFORE_SHA)
+(main)$ git rev-parse ORIG_HEAD            # equals $BEFORE_SHA
+(main)$ git reset --hard ORIG_HEAD
+
+# Verification: commit, tree hash, file contents, and working tree match original state
+(main)$ test "$(git rev-parse HEAD)" = "$BEFORE_SHA"
+(main)$ test "$(git rev-parse HEAD^{tree})" = "$BEFORE_TREE"
+(main)$ git status
+On branch main
+nothing to commit, working tree clean
+```
+
+**What cannot be recovered by `git reset --hard ORIG_HEAD`**
+
+- **Uncommitted or untracked edits:** `ORIG_HEAD` only references the last committed snapshot before the rebase, and `git reset --hard` discards uncommitted staged/working-tree modifications in tracked files.
+- **Earlier history after a second rewrite:** `ORIG_HEAD` stores only the single most recent pre-rebase/pre-reset pointer; a subsequent `rebase`, `merge`, or `reset` overwrites `ORIG_HEAD` (requiring `git reflog` before reflog entries expire and `git gc` prunes unreachable commits).
+- **Already-pushed commits pulled by collaborators:** Recovering locally does not automatically undo commits already pushed to a shared remote without rewriting remote history.
+
 # Other Resources
 
 ## Books
