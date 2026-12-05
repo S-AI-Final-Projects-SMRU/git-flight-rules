@@ -1,0 +1,10 @@
+Input history:
+Author: Course Student <student@example.invalid>
+A: create notes.txt with "alpha\n"
+B: append "beta\n" to notes.txt (branch topic created at B)
+C: add todo.txt with "one\n" on main
+Initial remote state: only main pushed to temporary bare remote (file://); checked out on topic
+Operations:
+1. git push origin HEAD
+2. git push -u origin HEAD
+3. git push

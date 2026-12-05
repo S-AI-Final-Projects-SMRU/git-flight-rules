@@ -1,0 +1,20 @@
+First run:
+{'commit_a': 'e5b704602afd95b52454242dfe0ce7b97b58afb4', 'commit_b': '8c338962ecae7676ecd9dc7c10efb970f2399930', 'commit_c': '1979bb1a4dc206a5bcb12b1707b954e2cd735b8f', 'remote_topic': '8c338962ecae7676ecd9dc7c10efb970f2399930', 'remote_main': '1979bb1a4dc206a5bcb12b1707b954e2cd735b8f', 'upstream': 'origin/topic', 'stage': '100644 fbbee861521bd5355538b096fa3998541cd33909 0\tnotes.txt'}
+
+Before status:
+On branch topic
+nothing to commit, working tree clean
+
+After branch -vv:
+main  1979bb1 [origin/main] C: add todo.txt
+* topic 8c33896 [origin/topic] B: append beta to notes.txt
+
+After status:
+On branch topic
+Your branch is up to date with 'origin/topic'.
+
+nothing to commit, working tree clean
+
+Second run:
+{'commit_a': 'e5b704602afd95b52454242dfe0ce7b97b58afb4', 'commit_b': '8c338962ecae7676ecd9dc7c10efb970f2399930', 'commit_c': '1979bb1a4dc206a5bcb12b1707b954e2cd735b8f', 'remote_topic': '8c338962ecae7676ecd9dc7c10efb970f2399930', 'remote_main': '1979bb1a4dc206a5bcb12b1707b954e2cd735b8f', 'upstream': 'origin/topic', 'stage': '100644 fbbee861521bd5355538b096fa3998541cd33909 0\tnotes.txt'}
+All assertions passed across both independent runs.
