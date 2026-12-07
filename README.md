@@ -299,6 +299,61 @@ If you want to see a file at a specific commit, you can also do this (where `<co
 $ git show <commitid>:filename
 ```
 
+**Handling paths with spaces and `--` (`sample data/release notes.txt`)**
+
+When inspecting a file or directory whose path contains spaces—or whose path does not exist in the current working tree (for example, when looking up a file on `main` while checked out on `topic`)—you must quote the path and place `--` between revisions and pathspecs where Git accepts path filters:
+
+- **Quoting `<commitid>:<path>` (do not put `--` before `<commitid>:<path>`):** Quote the `<rev>:<path>` argument so the shell does not split on spaces (`git show <commit>:sample data/release notes.txt` fails with `fatal: path 'sample' does not exist in '<commit>'`). Passing `--` before `<commit>:<path>` turns it into a pathspec instead of a Git object lookup.
+- **Quoting plus `--` for `git show` / `git log -n1 -p` path filtering:** Put `--` before quoted paths (`-- "sample data/release notes.txt"` or `-- "sample data"`) to eliminate filename-versus-revision ambiguity. Without `--`, running `git log -n1 -p "sample data/release notes.txt"` from `topic` (where that directory is absent from the working tree) fails with `fatal: ambiguous argument 'sample data/release notes.txt': unknown revision or path not in the working tree`.
+
+```sh
+$ tmpdir=$(mktemp -d)
+$ git init -b main "$tmpdir/repo"
+$ cd "$tmpdir/repo"
+(main)$ git config user.name "Course Student"
+(main)$ git config user.email "student@example.invalid"
+
+(main)$ printf 'alpha\n' > notes.txt && git add notes.txt && git commit -m "A: create notes.txt"
+(main)$ printf 'beta\n' >> notes.txt && git add notes.txt && git commit -m "B: append beta to notes.txt"
+(main)$ git branch topic
+(main)$ printf 'one\n' > todo.txt && git add todo.txt && git commit -m "C: add todo.txt"
+
+(main)$ mkdir "sample data"
+(main)$ printf 'v1 summary\n' > "sample data/release notes.txt"
+(main)$ git add "sample data/release notes.txt"
+(main)$ git commit -m "D: add sample data/release notes.txt"
+(main)$ COMMIT_ID=$(git rev-parse HEAD)
+
+# 1. Unquoted path fails (shell splits at space):
+(main)$ git show "$COMMIT_ID":sample data/release notes.txt
+fatal: path 'sample' does not exist in '<COMMIT_ID>'
+
+# 2. Quoted <commit>:<path> prints the exact file contents:
+(main)$ git show "$COMMIT_ID:sample data/release notes.txt"
+v1 summary
+
+# 3. Quoted pathspec with -- filters git show / git log on main:
+(main)$ git show -- "sample data/release notes.txt"
+(main)$ git log -n1 -p -- "sample data"
+
+# 4. From topic (where "sample data" is not in the working tree), -- prevents revision/path ambiguity:
+(main)$ git checkout topic
+(topic)$ git log -n1 -p "sample data/release notes.txt"
+fatal: ambiguous argument 'sample data/release notes.txt': unknown revision or path not in the working tree.
+Use '--' to separate paths from revisions, like this:
+'git <command> [<revision>...] -- [<file>...]'
+
+(topic)$ git log -n1 -p main -- "sample data/release notes.txt"
+commit <COMMIT_ID>
+Author: Course Student <student@example.invalid>
+...
+    D: add sample data/release notes.txt
+diff --git a/sample data/release notes.txt b/sample data/release notes.txt
+new file mode 100644
+...
++v1 summary
+```
+
 <a name="wrong-thing-in-commit-message"></a>
 ### I wrote the wrong thing in a commit message
 
