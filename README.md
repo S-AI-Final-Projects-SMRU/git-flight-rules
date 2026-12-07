@@ -594,6 +594,53 @@ If you want to completely remove an entire file (and not keep it locally), then 
 
 If you have made other commits in the meantime (i.e. the sensitive data is in a commit before the previous commit), you will have to rebase.
 
+**Comparison: editing in place vs. untracking with `git rm --cached`**
+
+| Aspect | Workflow 1: `git add <edited_file>` + `commit --amend --no-edit` | Workflow 2: `git rm --cached` + `.gitignore` + `commit --amend --no-edit` |
+|---|---|---|
+| **Preconditions** | Sensitive commit `C` is `HEAD` on local + `origin/main`; keep file tracked with secrets redacted | Sensitive commit `C` is `HEAD` on local + `origin/main`; drop file from tracking while keeping local copy |
+| **Resulting commit & refs** | Rewrites `C` -> `C'` (`origin/main` updated with `--force-with-lease`; `C` no longer ancestor); `C'` tree contains `todo.txt` (`redacted`) | Rewrites `C` -> `C''` (`origin/main` updated with `--force-with-lease`; `C` no longer ancestor); `C''` tree omits `todo.txt` and adds `.gitignore` |
+| **Resulting index** | `todo.txt` remains tracked (`notes.txt`, `todo.txt`) | `todo.txt` is removed from the index (`.gitignore`, `notes.txt`) |
+| **Resulting worktree & status** | `todo.txt` on disk is updated (`redacted`); `git status` is clean | Original local `todo.txt` (`one`) remains on disk, ignored by `.gitignore`; `git status` is clean |
+
+*(Note: unlike `git revert HEAD`, both `--amend` workflows rewrite commit `C` off `origin/main` rather than keeping the secret commit in remote history.)*
+
+**Reproducible comparison example**
+
+Starting from identical temporary repos (`main`, `Course Student <student@example.invalid>`, `A`: `notes.txt`=`alpha`, `B`: appends `beta` with `topic` at `B`, `C`: adds `todo.txt`=`one`, pushed to a local bare `file://` `origin`):
+
+```sh
+# Shared fixture setup (run inside two separate temp directories for Workflow 1 & Workflow 2)
+$ tmpdir=$(mktemp -d)
+$ git init --bare "$tmpdir/remote.git"
+$ git init -b main "$tmpdir/repo"
+$ cd "$tmpdir/repo"
+(main)$ git config user.name "Course Student"
+(main)$ git config user.email "student@example.invalid"
+(main)$ printf 'alpha\n' > notes.txt && git add notes.txt && git commit -m "A: create notes.txt"
+(main)$ printf 'beta\n' >> notes.txt && git add notes.txt && git commit -m "B: append beta to notes.txt"
+(main)$ git branch topic
+(main)$ printf 'one\n' > todo.txt && git add todo.txt && git commit -m "C: add todo.txt"
+(main)$ git remote add origin "file://$tmpdir/remote.git"
+(main)$ git push -u origin main && git push -u origin topic
+
+# Workflow 1: redact and keep todo.txt tracked
+(main)$ printf 'redacted\n' > todo.txt
+(main)$ git add todo.txt
+(main)$ git commit --amend --no-edit
+(main)$ git push --force-with-lease origin main
+(main)$ git ls-files                      # notes.txt, todo.txt (HEAD^{tree} has redacted todo.txt)
+
+# Workflow 2 (in a fresh fixture copy): keep todo.txt locally, untrack from repo
+(main)$ git rm --cached todo.txt
+(main)$ printf 'todo.txt\n' > .gitignore
+(main)$ git add .gitignore
+(main)$ git commit --amend --no-edit
+(main)$ git push --force-with-lease origin main
+(main)$ git ls-files                      # .gitignore, notes.txt (todo.txt dropped from index & tree)
+(main)$ cat todo.txt                      # one (still kept locally; ignored by git status)
+```
+
 <a name="remove-large-file-in-repo-history"></a>
 ### I want to remove a large file from ever existing in repo history
 
