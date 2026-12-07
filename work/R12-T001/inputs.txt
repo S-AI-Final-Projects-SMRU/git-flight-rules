@@ -1,0 +1,9 @@
+Input history:
+Author: Course Student <student@example.invalid>
+A: create notes.txt with "alpha\n"
+B: append "beta\n" to notes.txt (topic branch created at B)
+C: add todo.txt with "one\n"
+Operations:
+- git rebase --onto "$BAD_COMMIT^" "$BAD_COMMIT"
+- git push --force-with-lease origin main
+Remote: temporary local bare repository via file:// URL

@@ -1,0 +1,9 @@
+Expected:
+- main notes.txt = "alpha\n"
+- main todo.txt = "one\n"
+- main commit subjects = ["C: add todo.txt", "A: create notes.txt"]
+- topic and origin/topic remain at original commit B
+- B is not an ancestor of main
+- remote origin/main matches rewritten local main
+- working tree and index are clean
+- test succeeds identically across two separate temporary directories

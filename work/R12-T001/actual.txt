@@ -1,0 +1,18 @@
+First run:
+{'commit_a': 'ffb80c793225f517f776e47cc87328e867d95063', 'commit_b': 'e3d2ef7df96f9d5b948cfcfe001634e769f16a10', 'commit_c': 'd2e93d60c952c381ea77c854970452af6272b324', 'new_main': '12a101f03d15b987fa01c2850c78bb3b1eb4214e', 'topic': 'e3d2ef7df96f9d5b948cfcfe001634e769f16a10', 'main_subjects': ['C: add todo.txt', 'A: create notes.txt'], 'remote_main': '12a101f03d15b987fa01c2850c78bb3b1eb4214e', 'remote_topic': 'e3d2ef7df96f9d5b948cfcfe001634e769f16a10', 'working_tree': 'clean'}
+
+Git status:
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+
+Git log:
+* 12a101f (HEAD -> main, origin/main) C: add todo.txt
+| * e3d2ef7 (origin/topic, topic) B: append beta to notes.txt
+|/  
+* ffb80c7 A: create notes.txt
+
+Second run:
+{'commit_a': 'ffb80c793225f517f776e47cc87328e867d95063', 'commit_b': 'e3d2ef7df96f9d5b948cfcfe001634e769f16a10', 'commit_c': 'd2e93d60c952c381ea77c854970452af6272b324', 'new_main': '12a101f03d15b987fa01c2850c78bb3b1eb4214e', 'topic': 'e3d2ef7df96f9d5b948cfcfe001634e769f16a10', 'main_subjects': ['C: add todo.txt', 'A: create notes.txt'], 'remote_main': '12a101f03d15b987fa01c2850c78bb3b1eb4214e', 'remote_topic': 'e3d2ef7df96f9d5b948cfcfe001634e769f16a10', 'working_tree': 'clean'}
+All cross-run invariants matched.
