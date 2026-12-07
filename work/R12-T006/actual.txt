@@ -1,0 +1,16 @@
+Workflow 1 (git add + commit --amend --no-edit + push --force-with-lease):
+{'before_tree': '70d571a7a75867c09d38254b1252d5e2402adaa6', 'new_main': 'c10f5337dc4b863c1c57fe4f20dc534fb553d8d7', 'tree_files': ['notes.txt', 'todo.txt'], 'index_files': ['notes.txt', 'todo.txt'], 'worktree_todo': 'redacted'}
+Status:
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+
+Workflow 2 (git rm --cached + .gitignore + commit --amend --no-edit + push --force-with-lease):
+{'before_tree': '70d571a7a75867c09d38254b1252d5e2402adaa6', 'new_main': '12213e4a159b74d15ead88c2ff24bfcb24631553', 'tree_files': ['.gitignore', 'notes.txt'], 'index_files': ['.gitignore', 'notes.txt'], 'worktree_todo': 'one'}
+Status:
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+All comparison assertions passed across equivalent fixtures.

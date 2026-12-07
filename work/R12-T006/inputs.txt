@@ -1,0 +1,8 @@
+Equivalent starting fixture (two separate temp repos + local file:// bare remotes):
+Author: Course Student <student@example.invalid>
+A: create notes.txt with "alpha\n"
+B: append "beta\n" to notes.txt (branch topic created at B)
+C: add todo.txt with "one\n" (pushed to origin/main alongside origin/topic)
+
+Workflow 1: edit todo.txt -> "redacted\n", git add todo.txt, git commit --amend --no-edit, git push --force-with-lease origin main
+Workflow 2: git rm --cached todo.txt, add .gitignore ignoring todo.txt, git commit --amend --no-edit, git push --force-with-lease origin main

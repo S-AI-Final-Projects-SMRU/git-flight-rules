@@ -1,0 +1,4 @@
+Expected:
+- Both start with identical before_tree and rewrite C off main and origin/main (topic stays at B)
+- Workflow 1 keeps todo.txt in HEAD^{tree} and index (["notes.txt", "todo.txt"]) with worktree content "redacted"
+- Workflow 2 drops todo.txt from HEAD^{tree} and index ([".gitignore", "notes.txt"]) while keeping local worktree todo.txt == "one" (ignored cleanly)
