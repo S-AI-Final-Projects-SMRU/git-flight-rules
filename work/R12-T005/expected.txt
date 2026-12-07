@@ -1,0 +1,6 @@
+Expected:
+- Unquoted space path fails with: fatal: path 'sample' does not exist
+- Quoted <commit>:"sample data/release notes.txt" prints "v1 summary\n" and resolves exact blob hash
+- Placing -- before <commit>:<path> treats it as a pathspec rather than an object lookup
+- Quoted pathspecs after -- match "sample data/release notes.txt" and "sample data"
+- From topic (absent working-tree file), omitting -- fails with ambiguous argument; adding main -- resolves it cleanly

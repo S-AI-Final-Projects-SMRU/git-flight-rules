@@ -1,0 +1,12 @@
+Input history:
+Author: Course Student <student@example.invalid>
+A: create notes.txt with "alpha\n"
+B: append "beta\n" to notes.txt (branch topic created at B)
+C: add todo.txt with "one\n"
+D: add "sample data/release notes.txt" with "v1 summary\n"
+Commands tested:
+- unquoted: git show <commit>:sample data/release notes.txt
+- quoted object: git show "<commit>:sample data/release notes.txt"
+- object with --: git show -- "<commit>:sample data/release notes.txt"
+- path filter on main: git show -- "sample data/release notes.txt" & git log -n1 -p -- "sample data"
+- ambiguity on topic without/with --: git log -n1 -p "sample data/release notes.txt" vs git log -n1 -p main -- "sample data/release notes.txt"

@@ -1,0 +1,29 @@
+First run:
+{'commit_a': '884c6a00d652a91c77c06daa98866358ae08d565', 'commit_b': 'e8abcf38c7b9e9aaca4175592d110c23f998961a', 'commit_c': '9c4ed600cb51a3d895c0f8a143ed6a38b3642662', 'commit_d': 'e0d87637f4fd66a706bbf856b5d6f0352d586620', 'blob_sha': '4cde39c6ef22ba1ce420b680d5f4316c65447280'}
+
+Unquoted error:
+fatal: path 'sample' does not exist in 'e0d87637f4fd66a706bbf856b5d6f0352d586620'
+
+Ambiguity error on topic (without --):
+fatal: ambiguous argument 'sample data/release notes.txt': unknown revision or path not in the working tree.
+Use '--' to separate paths from revisions, like this:
+'git <command> [<revision>...] -- [<file>...]'
+
+Disambiguated git log -n1 -p main -- "sample data/release notes.txt":
+commit e0d87637f4fd66a706bbf856b5d6f0352d586620
+Author: Course Student <student@example.invalid>
+Date:   Mon Dec 7 22:32:10 2026 +0530
+
+    D: add sample data/release notes.txt
+
+diff --git a/sample data/release notes.txt b/sample data/release notes.txt
+new file mode 100644
+index 0000000..4cde39c
+--- /dev/null
++++ b/sample data/release notes.txt	
+@@ -0,0 +1 @@
++v1 summary
+
+Second run:
+{'commit_a': '884c6a00d652a91c77c06daa98866358ae08d565', 'commit_b': 'e8abcf38c7b9e9aaca4175592d110c23f998961a', 'commit_c': '9c4ed600cb51a3d895c0f8a143ed6a38b3642662', 'commit_d': 'e0d87637f4fd66a706bbf856b5d6f0352d586620', 'blob_sha': '4cde39c6ef22ba1ce420b680d5f4316c65447280'}
+All path quoting and disambiguation assertions passed across both runs.
