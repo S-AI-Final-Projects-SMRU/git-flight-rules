@@ -1,0 +1,5 @@
+Expected:
+- Mistaken rebase changes HEAD and HEAD^{tree}, dropping B from main and reverting notes.txt to "alpha\n"
+- ORIG_HEAD points to pre-rebase commit C
+- git reset --hard ORIG_HEAD restores HEAD == C, HEAD^{tree} == saved before_tree, notes.txt == "alpha\nbeta\n", todo.txt == "one\n", and clean status
+- Limits verified: --hard discards uncommitted edits and subsequent resets overwrite ORIG_HEAD

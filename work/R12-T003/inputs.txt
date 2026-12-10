@@ -1,0 +1,7 @@
+Input history:
+Author: Course Student <student@example.invalid>
+A: create notes.txt with "alpha\n"
+B: append "beta\n" to notes.txt (branch topic created at B)
+C: add todo.txt with "one\n"
+Operation & mistake: git rebase -i HEAD~2 (from PowerShell Squash-Commits git rebase -i HEAD~$1) accidentally dropping commit B
+Recovery: git reset --hard ORIG_HEAD
