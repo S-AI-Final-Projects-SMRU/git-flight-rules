@@ -1,0 +1,27 @@
+First run:
+{'commit_a': '72e6b590b9ba830c7b60a5d604352c1b11eb2d4c', 'commit_b': '851b363903dca100541258f47259e65c08968adf', 'commit_c': '455fbdd4c0f83870a9982ab49c191bd2d9f34e9d', 'new_a': '676dbc3d1474564f2f5c0afca8e3500f46157f70', 'new_topic': 'f4ca593410bd17a109c25bdc436d5a0381e9365c', 'main_ref': '455fbdd4c0f83870a9982ab49c191bd2d9f34e9d', 'remote_topic': '851b363903dca100541258f47259e65c08968adf', 'remote_main': '455fbdd4c0f83870a9982ab49c191bd2d9f34e9d'}
+
+show-ref:
+455fbdd4c0f83870a9982ab49c191bd2d9f34e9d refs/heads/main
+f4ca593410bd17a109c25bdc436d5a0381e9365c refs/heads/topic
+455fbdd4c0f83870a9982ab49c191bd2d9f34e9d refs/remotes/origin/main
+851b363903dca100541258f47259e65c08968adf refs/remotes/origin/topic
+
+status:
+On branch topic
+Your branch and 'origin/topic' have diverged,
+and have 2 and 2 different commits each, respectively.
+  (use "git pull" if you want to integrate the remote branch with yours)
+
+nothing to commit, working tree clean
+
+log --all:
+* 455fbdd (origin/main, main) C: add todo.txt
+* 851b363 (origin/topic) B: append beta to notes.txt
+* 72e6b59 A: create notes.txt
+* f4ca593 (HEAD -> topic) B: append beta to notes.txt
+* 676dbc3 A: create notes.txt
+
+Second run:
+{'commit_a': 'b7806721b08a22b1d8b1898280276f39f9a26cc5', 'commit_b': 'f03c62392d8808553551f91a96589ee5d5415212', 'commit_c': '94bc6fd9efc52001051bc9d83c05b9cc05271916', 'new_a': 'a4bbdd6f451d6daa9facc000f32da1156c044618', 'new_topic': '997863ad9eecc01e01fc9ebcaec8534e827da62e', 'main_ref': '94bc6fd9efc52001051bc9d83c05b9cc05271916', 'remote_topic': 'f03c62392d8808553551f91a96589ee5d5415212', 'remote_main': '94bc6fd9efc52001051bc9d83c05b9cc05271916'}
+All branch and remote semantics assertions passed across both runs.

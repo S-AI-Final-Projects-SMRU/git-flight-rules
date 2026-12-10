@@ -811,6 +811,57 @@ which tells Git to recreate the commit. Also, Git will ask you to write a new co
 
 will do the rest of the work for you.
 
+**Branch and remote behavior (`topic` vs `main` and `origin`)**
+
+- `HEAD~4` requires at least 5 commits on `your-branch`. On a shorter branch (for example, `topic` with only 2 commits `A <- B`), `git rebase -i HEAD~4` fails with `fatal: invalid upstream 'HEAD~4'`; use `git rebase -i --root` instead when editing the initial commit `A` (or choose `HEAD~<n>` with `<n>` smaller than the commit depth).
+- The rebase, `git commit --amend`, and `git rebase --continue` rewrite **only the currently checked-out local branch** (`refs/heads/topic`), leaving the default branch (`refs/heads/main`) and all remote / remote-tracking refs (`refs/remotes/origin/topic`, `refs/remotes/origin/main`) unchanged.
+- Because `refs/heads/topic` gets new commit hashes while `refs/remotes/origin/topic` still points to the pre-rebase commit `B`, `git status` reports that `topic` and `origin/topic` have diverged; updating `origin` later requires `git push --force-with-lease origin topic` (which still leaves `main` and `origin/main` untouched).
+
+**Reproducible example naming local and remote refs**
+
+```sh
+$ tmpdir=$(mktemp -d)
+$ git init --bare "$tmpdir/remote.git"
+$ git init -b main "$tmpdir/repo"
+$ cd "$tmpdir/repo"
+(main)$ git config user.name "Course Student"
+(main)$ git config user.email "student@example.invalid"
+
+(main)$ printf 'alpha\n' > notes.txt && git add notes.txt && git commit -m "A: create notes.txt"
+(main)$ printf 'beta\n' >> notes.txt && git add notes.txt && git commit -m "B: append beta to notes.txt"
+(main)$ git branch topic
+(main)$ printf 'one\n' > todo.txt && git add todo.txt && git commit -m "C: add todo.txt"
+
+(main)$ git remote add origin "file://$tmpdir/remote.git"
+(main)$ git push -u origin main
+(main)$ git push -u origin topic
+(main)$ git checkout topic
+
+# On 2-commit topic (A <- B), HEAD~4 has no ancestor:
+(topic)$ git rebase -i HEAD~4
+fatal: invalid upstream 'HEAD~4'
+
+# Rewrite A on topic using --root, amend A, and continue:
+(topic)$ GIT_SEQUENCE_EDITOR="sed -i.bak '/A: create notes.txt/s/^pick /edit /'" git rebase -i --root
+(topic)$ printf 'missed-in-A\n' > extra.txt && git add extra.txt
+(topic)$ git commit --amend --no-edit
+(topic)$ git rebase --continue
+
+(topic)$ git show-ref
+ce29afd... refs/heads/main            # unchanged at C
+4f08267... refs/heads/topic           # rewritten B' -> A'
+ce29afd... refs/remotes/origin/main   # unchanged at C
+bf116a9... refs/remotes/origin/topic  # unchanged at original B
+
+(topic)$ git status
+On branch topic
+Your branch and 'origin/topic' have diverged,
+and have 2 and 2 different commits each, respectively.
+  (use "git pull" if you want to integrate the remote branch with yours)
+
+nothing to commit, working tree clean
+```
+
 ## Staging
 
 <a name="stage-tracked-files-and-leave-untracked-files"></a>
