@@ -1,0 +1,8 @@
+First run:
+{'commit_a': '4877ad30c5aa86801fed961016ae0f70a6c3372f', 'commit_b': 'b57aad8898026fa938b78a2b752478e30237f129', 'commit_c': '98d7714567e9230239098006f7ab582466508dac', 'bad_returncode': 1, 'stash_sha': '278ebb14e23833f90decac37e0feddcaac2963a7', 'stash_list': 'stash@{0}: wip notes', 'status_porcelain': 'M notes.txt'}
+Bad-case stderr:
+Cannot update refs/stash with
+
+Second run:
+{'commit_a': 'd9a8ef3991b94474f78556e4fe884afe4b7d7dc4', 'commit_b': 'c9b70476560decf74d6ab80ad3772ff1138807bf', 'commit_c': '9c81edd51c07962fe72bcd41a4524b42eb747d2f', 'bad_returncode': 1, 'stash_sha': 'ab9029d485bce148070c4c2d6d0751fb7e44d741', 'stash_list': 'stash@{0}: wip notes', 'status_porcelain': 'M notes.txt'}
+All failure-and-recovery assertions passed across both runs.

@@ -1936,6 +1936,38 @@ $ git stash create
 $ git stash store -m <message> CREATED_SHA1
 ```
 
+**Troubleshooting empty `CREATED_SHA1` failures**
+
+- **Triggering state:** No tracked files have staged or unstaged edits (including when the working tree is clean or holds only untracked files). In that state, `git stash create` exits `0` with **empty output**.
+- **Error category:** Missing/invalid stash commit reference (`git stash store` exits non-zero and leaves `refs/stash` unchanged when given an empty commit argument instead of a valid stash commit).
+- **Smallest correction:** Ensure at least one tracked edit (or newly staged file) exists before running `git stash create`, capture its output dynamically (`CREATED_SHA1=$(git stash create)`), and verify `CREATED_SHA1` is non-empty before calling `git stash store`.
+
+```sh
+$ tmpdir=$(mktemp -d)
+$ git init -b main "$tmpdir/repo"
+$ cd "$tmpdir/repo"
+(main)$ git config user.name "Course Student"
+(main)$ git config user.email "student@example.invalid"
+
+(main)$ printf 'alpha\n' > notes.txt && git add notes.txt && git commit -m "A: create notes.txt"
+(main)$ printf 'beta\n' >> notes.txt && git add notes.txt && git commit -m "B: append beta to notes.txt"
+(main)$ git branch topic
+(main)$ printf 'one\n' > todo.txt && git add todo.txt && git commit -m "C: add todo.txt"
+
+# Violated precondition: clean tracked tree (untracked files are ignored by `git stash create`)
+(main)$ CREATED_SHA1=$(git stash create)   # empty output
+(main)$ git stash store -m "wip notes" "$CREATED_SHA1"
+# Exits non-zero (missing/invalid commit argument); `git stash list` stays empty
+
+# Corrected: make a tracked unstaged edit first, then create and store the stash commit
+(main)$ printf 'gamma\n' >> notes.txt
+(main)$ CREATED_SHA1=$(git stash create)
+(main)$ test -n "$CREATED_SHA1"
+(main)$ git stash store -m "wip notes" "$CREATED_SHA1"
+(main)$ git stash list                     # stash@{0}: wip notes
+(main)$ git status -s                      # M notes.txt (unstaged edit remains in working tree)
+```
+
 ## Finding
 
 ### I want to find a string in any commit

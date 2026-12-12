@@ -1,0 +1,3 @@
+Expected:
+- Bad case: git stash store exits non-zero, refs/stash does not exist, git stash list is empty
+- Repaired case: git stash store exits 0, refs/stash == CREATED_SHA1, stash@{0}: wip notes contains "alpha\nbeta\ngamma\n", and M notes.txt remains unstaged in working tree

@@ -1,0 +1,15 @@
+Input history:
+Author: Course Student <student@example.invalid>
+A: create notes.txt with "alpha\n"
+B: append "beta\n" to notes.txt (branch topic created at B)
+C: add todo.txt with "one\n"
+
+Bad case (violated precondition):
+- Clean tracked worktree/index (untracked scratch.txt only)
+- CREATED_SHA1=$(git stash create) -> empty string ""
+- git stash store -m "wip notes" "$CREATED_SHA1"
+
+Repaired case (smallest correction):
+- Append "gamma\n" to tracked notes.txt (unstaged edit)
+- CREATED_SHA1=$(git stash create) -> valid 40-char stash SHA1
+- git stash store -m "wip notes" "$CREATED_SHA1"
