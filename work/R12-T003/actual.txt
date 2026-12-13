@@ -1,0 +1,15 @@
+First run:
+{'commit_a': 'ec74b3b1d7c3f315c3695c63aa28953a2f968bbb', 'commit_b': '6a092e3090b4938e9b59c30736e612fbc2d596e7', 'commit_c': '765455fc29f55243c2c88f6e99bea1bcb1ccdb6c', 'before_tree': '70d571a7a75867c09d38254b1252d5e2402adaa6', 'mistake_head': '7cb1df7e458e0d1c63dcb458d3a7226647e4de89', 'mistake_tree': '77a5d3e4ecc58b05a8062d4a97a03ff689c24731', 'recovered_head': '765455fc29f55243c2c88f6e99bea1bcb1ccdb6c', 'recovered_tree': '70d571a7a75867c09d38254b1252d5e2402adaa6', 'recovered_subjects': ['C: add todo.txt', 'B: append beta to notes.txt', 'A: create notes.txt']}
+
+Recovered status:
+On branch main
+nothing to commit, working tree clean
+
+Recovered log:
+765455f (HEAD -> main) C: add todo.txt
+6a092e3 (topic) B: append beta to notes.txt
+ec74b3b A: create notes.txt
+
+Second run:
+{'commit_a': '950a794341b9d3127ba233000e0e66229861ee50', 'commit_b': '9f7a5aa927a245dd7503ec721875307bad2ed909', 'commit_c': 'fd35f9bae230f52a3d44b2f588f8e1fef00a0115', 'before_tree': '70d571a7a75867c09d38254b1252d5e2402adaa6', 'mistake_head': 'b1ba2dc92025454e4eeb364c65869b7d85c04dd0', 'mistake_tree': '77a5d3e4ecc58b05a8062d4a97a03ff689c24731', 'recovered_head': 'fd35f9bae230f52a3d44b2f588f8e1fef00a0115', 'recovered_tree': '70d571a7a75867c09d38254b1252d5e2402adaa6', 'recovered_subjects': ['C: add todo.txt', 'B: append beta to notes.txt', 'A: create notes.txt']}
+All recovery assertions passed across both independent runs.
