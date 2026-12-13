@@ -1,0 +1,5 @@
+Expected:
+- Clean tracked tree outputs "No changes."
+- Before `git checkout -p`: ` M notes.txt` and `MM todo.txt`
+- After `n\ny\n`: ` M notes.txt` (keeps "unstaged-keep"), `M  todo.txt` (discards "unstaged-drop", preserves staged "staged-line")
+- main remains at C, topic remains at B, and ~/.gitconfig remains untouched

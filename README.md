@@ -1045,6 +1045,46 @@ $ git checkout -p
 # Answer y to all of the snippets you want to drop
 ```
 
+**Prerequisites before running `git checkout -p`**
+
+- **Repository state:** You must be inside a non-bare Git worktree with at least one committed tracked file and **unstaged edits to tracked files** (when no tracked unstaged diff exists, `git checkout -p` prints `No changes.`; untracked files are ignored).
+- **Current branch:** Confirm you are checked out on the intended branch (e.g., `main` rather than `topic`) with no unresolved merge/rebase conflicts.
+- **Staged changes:** Without a commit argument, `git checkout -p` restores hunks from the **index (staging area)** rather than `HEAD`—existing staged changes (`git add`) stay staged in the index and are preserved, while only working-tree differences relative to the index are prompted for discarding (`MM` becomes `M ` when the unstaged part is discarded).
+- **Required local config:** Configure repository identity (`user.name` / `user.email`) and, if scripting line-buffered prompts, `interactive.singleKey=false` **locally** (`git config`) rather than editing global `~/.gitconfig`.
+
+**Minimal reproducible setup**
+
+```sh
+$ tmpdir=$(mktemp -d)
+$ git init -b main "$tmpdir/repo"
+$ cd "$tmpdir/repo"
+(main)$ git config user.name "Course Student"
+(main)$ git config user.email "student@example.invalid"
+(main)$ git config interactive.singleKey false
+
+(main)$ printf 'alpha\n' > notes.txt && git add notes.txt && git commit -m "A: create notes.txt"
+(main)$ printf 'beta\n' >> notes.txt && git add notes.txt && git commit -m "B: append beta to notes.txt"
+(main)$ git branch topic
+(main)$ printf 'one\n' > todo.txt && git add todo.txt && git commit -m "C: add todo.txt"
+
+# Stage one change in todo.txt, then add unstaged edits to notes.txt and todo.txt:
+(main)$ printf 'staged-line\n' >> todo.txt && git add todo.txt
+(main)$ printf 'unstaged-drop\n' >> todo.txt
+(main)$ printf 'unstaged-keep\n' >> notes.txt
+
+(main)$ git status --short
+ M notes.txt
+MM todo.txt
+
+# Keep notes.txt hunk (n), discard todo.txt unstaged hunk (y):
+(main)$ printf 'n\ny\n' | git checkout -p
+(main)$ git status --short
+ M notes.txt
+M  todo.txt
+```
+
+Staged `todo.txt` (`staged-line`) remains in the index and working tree, `notes.txt` keeps `unstaged-keep`, and only `todo.txt`'s `unstaged-drop` hunk is discarded.
+
 Another strategy involves using `stash`. Stash all the good changes, reset working copy, and reapply good changes.
 
 ```sh
