@@ -2123,7 +2123,7 @@ function Squash-Commits {
 
 **Recovery from an accidental `git rebase -i HEAD~$1`**
 
-Running `sq 2` invokes `git rebase -i HEAD~2` (or `git rebase -i HEAD~$1` for `$1 = 2`). If you accidentally drop or mis-squash commits during that interactive rebase, Git saves your pre-rebase `HEAD` in `ORIG_HEAD` (as documented in [I want to undo rebase/merge](#undo-rebase)). Always run destructive tests inside a temporary repository:
+Running `sq 2` invokes `git rebase -i HEAD~2` (or `git rebase -i HEAD~$1` for `$1 = 2`). If you accidentally drop or mis-squash commits during that interactive rebase, Git saves your pre-rebase `HEAD` in `ORIG_HEAD` (as documented in [I want to undo rebase/merge](#undo-rebase)). Always run destructive tests inside a temporary repository (the verification snippet below uses **POSIX `sh`** syntax, such as Git Bash on Windows or a Unix shell, rather than PowerShell):
 
 ```sh
 $ tmpdir=$(mktemp -d)
@@ -2161,7 +2161,7 @@ nothing to commit, working tree clean
 
 **What cannot be recovered by `git reset --hard ORIG_HEAD`**
 
-- **Uncommitted or untracked edits:** `ORIG_HEAD` only references the last committed snapshot before the rebase, and `git reset --hard` discards uncommitted staged/working-tree modifications in tracked files.
+- **Uncommitted changes to tracked files:** `ORIG_HEAD` only references the last committed snapshot before the rebase, and `git reset --hard` discards staged and working-tree changes to **tracked** files without saving them (`git reset --hard` leaves **untracked** files alone, though untracked edits are not saved in `ORIG_HEAD` either).
 - **Earlier history after a second rewrite:** `ORIG_HEAD` stores only the single most recent pre-rebase/pre-reset pointer; a subsequent `rebase`, `merge`, or `reset` overwrites `ORIG_HEAD` (requiring `git reflog` before reflog entries expire and `git gc` prunes unreachable commits).
 - **Already-pushed commits pulled by collaborators:** Recovering locally does not automatically undo commits already pushed to a shared remote without rewriting remote history.
 

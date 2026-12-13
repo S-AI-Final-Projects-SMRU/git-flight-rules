@@ -117,16 +117,28 @@ def test_recovery():
         recovered_log = git(repo, "log", "--oneline", "--decorate", env=env).stdout.strip()
 
         # Verify documented limits of `git reset --hard ORIG_HEAD`:
-        # 1) A second reset overwrites ORIG_HEAD (no longer equals commit_b/mistake recovery point).
-        # 2) Uncommitted edits in tracked files are discarded by --hard and not saved in ORIG_HEAD.
+        # 1) A second reset overwrites ORIG_HEAD (no longer equals commit_b).
+        # 2) Tracked uncommitted edits are discarded by --hard (gone from status),
+        #    while untracked files are left untouched by `git reset --hard`.
         (repo / "notes.txt").write_text("alpha\nbeta\nuncommitted\n")
+        untracked = repo / "untracked.txt"
+        untracked.write_text("keep-me\n")
+        before_reset_status = git(repo, "status", "--porcelain", env=env).stdout.splitlines()
+        assert before_reset_status == [" M notes.txt", "?? untracked.txt"]
+
         git(repo, "reset", "--hard", "HEAD^", env=env)
+        after_reset_status = git(repo, "status", "--porcelain", env=env).stdout.splitlines()
+        assert after_reset_status == ["?? untracked.txt"]
         assert (repo / "notes.txt").read_text() == "alpha\nbeta\n"
+        assert untracked.read_text() == "keep-me\n"
+        untracked.unlink()
+
         second_orig_head = git(repo, "rev-parse", "ORIG_HEAD", env=env).stdout.strip()
         assert second_orig_head == commit_c
         # Restore back to commit_c cleanly
         git(repo, "reset", "--hard", commit_c, env=env)
         assert git(repo, "rev-parse", "ORIG_HEAD", env=env).stdout.strip() == commit_b
+        assert git(repo, "status", "--porcelain", env=env).stdout == ""
 
         return {
             "commit_a": commit_a,
@@ -143,7 +155,16 @@ def test_recovery():
         }
 
 
+def verify_readme_anchor():
+    readme_text = (EVIDENCE_DIR.parent.parent / "README.md").read_text()
+    assert "[I want to undo rebase/merge](#undo-rebase)" in readme_text
+    assert '<a name="undo-rebase"></a>\n### I want to undo rebase/merge' in readme_text
+    assert "POSIX `sh`" in readme_text
+    assert "leaves **untracked** files alone" in readme_text
+
+
 def main():
+    verify_readme_anchor()
     first = test_recovery()
     second = test_recovery()
 
@@ -165,7 +186,8 @@ Recovery: git reset --hard ORIG_HEAD
 - Mistaken rebase changes HEAD and HEAD^{tree}, dropping B from main and reverting notes.txt to "alpha\\n"
 - ORIG_HEAD points to pre-rebase commit C
 - git reset --hard ORIG_HEAD restores HEAD == C, HEAD^{tree} == saved before_tree, notes.txt == "alpha\\nbeta\\n", todo.txt == "one\\n", and clean status
-- Limits verified: --hard discards uncommitted edits and subsequent resets overwrite ORIG_HEAD
+- Limits verified: --hard discards tracked uncommitted edits (confirmed via git status --porcelain) while leaving untracked files untouched, and subsequent resets overwrite ORIG_HEAD
+- Verified #undo-rebase anchor resolves to ### I want to undo rebase/merge in README.md
 """
 
     summary_keys = (
