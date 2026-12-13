@@ -1,0 +1,7 @@
+Expected:
+- git log --author="Course Student" and --author="student@example.invalid" match [C, B, A]
+- git log --committer="Course Student" matches [B, A]
+- git log --committer="Reviewer Bot" matches [C] on main and [] on topic
+- git log --author="Reviewer Bot" matches []
+- Temporary directories are removed after every run
+- Deliberate omission of --committer= fails with AssertionError and child failures propagate non-zero
