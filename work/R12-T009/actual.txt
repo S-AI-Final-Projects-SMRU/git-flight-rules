@@ -1,0 +1,13 @@
+First run:
+{'commit_a': '29d093413986b3cfc02390d6d3bd66e2ac886aec', 'commit_b': '0ac611f82c34386fdb26cff9b7a5a0f2cc56652c', 'commit_c': '74caed291562b9bcf6edaf5d583742e177ce2985', 'clean_output': 'No changes.', 'before_status': 'M notes.txt\nMM todo.txt', 'after_status': 'M notes.txt\nM  todo.txt', 'global_untouched': True}
+notes.txt after:
+alpha
+beta
+unstaged-keep
+todo.txt after:
+one
+staged-line
+
+Second run:
+{'commit_a': '29d093413986b3cfc02390d6d3bd66e2ac886aec', 'commit_b': '0ac611f82c34386fdb26cff9b7a5a0f2cc56652c', 'commit_c': '74caed291562b9bcf6edaf5d583742e177ce2985', 'clean_output': 'No changes.', 'before_status': 'M notes.txt\nMM todo.txt', 'after_status': 'M notes.txt\nM  todo.txt', 'global_untouched': True}
+All prerequisite and selective discard assertions passed across both runs.

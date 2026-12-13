@@ -1,0 +1,11 @@
+Input history & prerequisites:
+Author: Course Student <student@example.invalid> (local config only; GIT_CONFIG_GLOBAL=/dev/null)
+Repo config: user.name, user.email, interactive.singleKey=false stored locally (--local)
+Branch: checked out on main (topic at B)
+A: create notes.txt with "alpha\n"
+B: append "beta\n" to notes.txt (topic branch created at B)
+C: add todo.txt with "one\n"
+
+Precondition cases:
+1. Clean tracked worktree with untracked scratch.txt -> `git checkout -p`
+2. Staged "+staged-line" in todo.txt + unstaged "+unstaged-drop" in todo.txt + unstaged "+unstaged-keep" in notes.txt -> `printf 'n\ny\n' | git checkout -p`
