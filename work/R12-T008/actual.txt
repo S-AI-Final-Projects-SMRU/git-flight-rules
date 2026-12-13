@@ -1,0 +1,17 @@
+Unittest output:
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.748s
+
+OK
+
+First run:
+{'commit_a': 'bb95f381046c830a3b30ace496b5b11a745809b2', 'commit_b': 'a4d1fd2dd4123902bc1fe9b32f29343726f8a532', 'commit_c': '61d1166771740fe74156187f3a4dfdb2fed28bd0', 'author_matches': ['61d1166771740fe74156187f3a4dfdb2fed28bd0', 'a4d1fd2dd4123902bc1fe9b32f29343726f8a532', 'bb95f381046c830a3b30ace496b5b11a745809b2'], 'committer_student_matches': ['a4d1fd2dd4123902bc1fe9b32f29343726f8a532', 'bb95f381046c830a3b30ace496b5b11a745809b2'], 'committer_reviewer_matches': ['61d1166771740fe74156187f3a4dfdb2fed28bd0']}
+Temp dir cleaned: True
+
+Second run:
+{'commit_a': 'bb95f381046c830a3b30ace496b5b11a745809b2', 'commit_b': 'a4d1fd2dd4123902bc1fe9b32f29343726f8a532', 'commit_c': '4e0690b952124ad83cacb102f633f2e95f3d8cd5', 'author_matches': ['4e0690b952124ad83cacb102f633f2e95f3d8cd5', 'a4d1fd2dd4123902bc1fe9b32f29343726f8a532', 'bb95f381046c830a3b30ace496b5b11a745809b2'], 'committer_student_matches': ['a4d1fd2dd4123902bc1fe9b32f29343726f8a532', 'bb95f381046c830a3b30ace496b5b11a745809b2'], 'committer_reviewer_matches': ['4e0690b952124ad83cacb102f633f2e95f3d8cd5']}
+Temp dir cleaned: True
+
+Deliberate filter omission raised AssertionError: True
+Child command failure propagated: True

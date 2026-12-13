@@ -1,0 +1,13 @@
+Input history:
+Author on A, B, C: Course Student <student@example.invalid>
+Committer on A, B: Course Student <student@example.invalid>
+Committer on C: Reviewer Bot <reviewer@example.invalid>
+A: create notes.txt with "alpha\n"
+B: append "beta\n" to notes.txt (branch topic created at B)
+C: add todo.txt with "one\n"
+
+Checks executed:
+- python3 -m unittest tests/guides/test_find_by_author_committer.py
+- run_guide_check(omit_filter=False) x2 (separate temporary directories)
+- run_guide_check(omit_filter=True) negative assertion (filter deliberately omitted)
+- child subprocess failure propagation + temporary directory cleanup checks

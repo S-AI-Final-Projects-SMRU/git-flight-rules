@@ -2038,6 +2038,35 @@ $ git log --committer=<name or email>
 
 Keep in mind that author and committer are not the same. The `--author` is the person who originally wrote the code; on the other hand, the `--committer`, is the person who committed the code on behalf of the original author.
 
+**Executable example and guide test**
+
+You can observe `--author=` versus `--committer=` in an isolated temporary repository where `Course Student <student@example.invalid>` authors all three commits (`A`, `B`, `C`), while `Reviewer Bot <reviewer@example.invalid>` acts as committer on `C`:
+
+```sh
+$ tmpdir=$(mktemp -d)
+$ git init -b main "$tmpdir/repo"
+$ cd "$tmpdir/repo"
+(main)$ git config user.name "Course Student"
+(main)$ git config user.email "student@example.invalid"
+
+(main)$ printf 'alpha\n' > notes.txt && git add notes.txt && git commit -m "A: create notes.txt"
+(main)$ printf 'beta\n' >> notes.txt && git add notes.txt && git commit -m "B: append beta to notes.txt"
+(main)$ git branch topic
+(main)$ printf 'one\n' > todo.txt && git add todo.txt
+(main)$ GIT_COMMITTER_NAME="Reviewer Bot" GIT_COMMITTER_EMAIL="reviewer@example.invalid" git commit -m "C: add todo.txt"
+
+(main)$ git log --oneline --author="Course Student"     # prints C, B, A
+(main)$ git log --oneline --committer="Course Student"  # prints B, A
+(main)$ git log --oneline --committer="Reviewer Bot"    # prints C only
+(main)$ git log --oneline --author="Reviewer Bot"       # empty (author was Course Student)
+```
+
+Run the focused guide integration test in [tests/guides/test_find_by_author_committer.py](tests/guides/test_find_by_author_committer.py) to verify these assertions automatically in a cleaned temporary directory:
+
+```sh
+$ python3 -m unittest tests/guides/test_find_by_author_committer.py
+```
+
 ### I want to list commits containing specific files
 
 To find all commits containing a specific file you can use:
