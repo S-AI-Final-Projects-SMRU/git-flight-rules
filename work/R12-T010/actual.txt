@@ -1,0 +1,6 @@
+First run:
+{'commit_a': '750cffd7f6743bfdabc5619425e096f4b57423aa', 'commit_b': '26f12d42a598fc048320b92272c3ef92f6e01323', 'commit_c': '4e5467b7e516c29f294da7bfa0279fc9c222055f', 'day_literal_out': '', 'day_shell_ids': ['750cffd7f6743bfdabc5619425e096f4b57423aa', '26f12d42a598fc048320b92272c3ef92f6e01323', '4e5467b7e516c29f294da7bfa0279fc9c222055f'], 'delete_stdout': 'Deleted branch topic (was 26f12d4).', 'before_refs': ['4e5467b7e516c29f294da7bfa0279fc9c222055f refs/heads/main', '26f12d42a598fc048320b92272c3ef92f6e01323 refs/heads/topic'], 'after_refs': ['4e5467b7e516c29f294da7bfa0279fc9c222055f refs/heads/main'], 'global_untouched': True}
+
+Second run:
+{'commit_a': '750cffd7f6743bfdabc5619425e096f4b57423aa', 'commit_b': '26f12d42a598fc048320b92272c3ef92f6e01323', 'commit_c': '4e5467b7e516c29f294da7bfa0279fc9c222055f', 'day_literal_out': '', 'day_shell_ids': ['750cffd7f6743bfdabc5619425e096f4b57423aa', '26f12d42a598fc048320b92272c3ef92f6e01323', '4e5467b7e516c29f294da7bfa0279fc9c222055f'], 'delete_stdout': 'Deleted branch topic (was 26f12d4).', 'before_refs': ['4e5467b7e516c29f294da7bfa0279fc9c222055f refs/heads/main', '26f12d42a598fc048320b92272c3ef92f6e01323 refs/heads/topic'], 'after_refs': ['4e5467b7e516c29f294da7bfa0279fc9c222055f refs/heads/main'], 'global_untouched': True}
+All prediction-and-verification assertions passed across both runs.

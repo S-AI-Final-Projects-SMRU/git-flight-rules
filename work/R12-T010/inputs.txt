@@ -1,0 +1,10 @@
+Input history & local aliases:
+Author: Course Student <student@example.invalid> (--local config only; GIT_CONFIG_GLOBAL=/dev/null)
+A: create notes.txt with "alpha\n"
+B: append "beta\n" to notes.txt (branch topic created at B)
+C: add todo.txt with "one\n"
+
+Aliases tested:
+- alias.day (literal, no `!`): log --reverse --no-merges --branches=* --date=local --since=midnight --author="$(git config --get user.name)"
+- alias.day-shell (`!` prefix): !git log --reverse --no-merges --branches=* --date=local --since=midnight --author="$(git config --get user.name)"
+- alias.delete-merged-branches: "!f() { git checkout --quiet main && git branch --merged | grep --invert-match '\\*' | xargs -n 1 git branch --delete; git checkout --quiet @{-1}; }; f"

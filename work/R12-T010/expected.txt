@@ -1,0 +1,5 @@
+Expected:
+- git day prints empty string "" because $(git config --get user.name) is not shell-expanded without `!`
+- git day-shell prints [A, B, C] in chronological order with no ref, index, or worktree changes
+- git delete-merged-branches deletes only refs/heads/topic (reporting Deleted branch topic (was <B_SHORT_SHA>).)
+- refs/heads/main remains at C, main^ still resolves to commit B, index and worktree remain clean and unchanged, and ~/.gitconfig is untouched

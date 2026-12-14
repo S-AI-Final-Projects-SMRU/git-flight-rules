@@ -2351,6 +2351,43 @@ On OS X and Linux, your git configuration file is stored in ```~/.gitconfig```. 
     delete-merged-branches = "!f() { git checkout --quiet main && git branch --merged | grep --invert-match '\\*' | xargs -n 1 git branch --delete; git checkout --quiet @{-1}; }; f"
 ```
 
+**Prediction-and-verification exercise (`day` and `delete-merged-branches`)**
+
+Try predicting the ref, index, and worktree effects before running the aliases in an isolated temporary repository (using repo-local `--local` config so your `~/.gitconfig` stays untouched):
+
+1. **Setup:** On branch `main` with author `Course Student <student@example.invalid>`, create commits `A` (`notes.txt` = `alpha`), `B` (appends `beta`, with branch `topic` at `B`), and `C` (`todo.txt` = `one`), and add the `day` and `delete-merged-branches` aliases locally.
+2. **Predict before running:**
+   - **Read-only `day`:** Without a leading `!`, Git passes `--author="$(git config --get user.name)"` without shell substitution, so `git day` prints nothing (whereas `!git log ...` expands `$(git config --get user.name)` to `Course Student` and lists `[A, B, C]` in chronological order). Neither modifies refs, the index, or the working tree.
+   - **Ref-modifying `delete-merged-branches`:** Because `topic` points to `B`—which is an ancestor of `main` (`C`)—`git branch --merged` includes `topic`. Running `git delete-merged-branches` from `main` deletes **`refs/heads/topic`** while leaving `HEAD`, `refs/heads/main` (`C`), commit `B` (`main^`), the index, and working-tree files unchanged.
+
+```sh
+$ tmpdir=$(mktemp -d)
+$ git init -b main "$tmpdir/repo"
+$ cd "$tmpdir/repo"
+(main)$ git config --local user.name "Course Student"
+(main)$ git config --local user.email "student@example.invalid"
+(main)$ git config --local alias.day 'log --reverse --no-merges --branches=* --date=local --since=midnight --author="$(git config --get user.name)"'
+(main)$ git config --local alias.day-shell '!git log --reverse --no-merges --branches=* --date=local --since=midnight --author="$(git config --get user.name)"'
+(main)$ git config --local alias.delete-merged-branches "!f() { git checkout --quiet main && git branch --merged | grep --invert-match '\\*' | xargs -n 1 git branch --delete; git checkout --quiet @{-1}; }; f"
+
+(main)$ printf 'alpha\n' > notes.txt && git add notes.txt && git commit -m "A: create notes.txt"
+(main)$ printf 'beta\n' >> notes.txt && git add notes.txt && git commit -m "B: append beta to notes.txt"
+(main)$ git branch topic
+(main)$ printf 'one\n' > todo.txt && git add todo.txt && git commit -m "C: add todo.txt"
+
+# Verify prediction 1 (non-shell `day` vs shell `!day`):
+(main)$ git day --oneline           # empty: $(git config ...) is not shell-expanded
+(main)$ git day-shell --oneline     # prints A, B, C in reverse order; no refs changed
+
+# Verify prediction 2 (`delete-merged-branches` removes only merged ref `refs/heads/topic`):
+(main)$ git show-ref                # lists refs/heads/main (C) and refs/heads/topic (B)
+(main)$ git delete-merged-branches
+Deleted branch topic (was <B_SHORT_SHA>).
+(main)$ git show-ref                # only refs/heads/main remains; refs/heads/topic is gone
+(main)$ git rev-parse main^         # equals <B_SHA> (commit B stays reachable via main)
+(main)$ git status --short          # clean worktree & index (notes.txt and todo.txt intact)
+```
+
 ### I want to add an empty directory to my repository
 
 You can’t! Git doesn’t support this, but there’s a hack. You can create a .gitignore file in the directory with the following contents:
